@@ -1,0 +1,22 @@
+{
+  "name": "three-to-win",
+  "version": "0.1.0",
+  "description": "Three to Win：每人最多三子、會消失的九宮格連線對戰（私人房間、雙人線上）",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
+  }
+}

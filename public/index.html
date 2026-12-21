@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#14161c" />
+  <title>Three to Win</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="conn-banner" class="conn-banner" hidden>連線中斷，正在重新連線…</div>
+
+  <main class="app">
+    <header class="brand">
+      <h1>Three to Win</h1>
+      <p class="tagline">每人只留三子，最早的會消失。先連成一線者勝。</p>
+    </header>
+
+    <!-- 首頁 -->
+    <section id="view-home" class="view" hidden>
+      <div class="card">
+        <h2>建立房間</h2>
+        <p class="muted">建立私人房間，把代碼或連結傳給朋友。</p>
+        <button id="btn-create" class="btn primary block">建立房間</button>
+      </div>
+      <div class="card">
+        <h2>加入房間</h2>
+        <form id="form-join" class="join-form" autocomplete="off">
+          <input id="input-code" class="code-input" maxlength="12" placeholder="輸入 6 碼房間代碼"
+                 inputmode="text" autocapitalize="characters" spellcheck="false" aria-label="房間代碼" />
+          <button class="btn primary" type="submit">加入</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>跟電腦玩</h2>
+        <div class="field">
+          <span class="label">難度</span>
+          <div class="seg" role="radiogroup" aria-label="難度">
+            <label><input type="radio" name="cpu-level" value="easy" />簡單</label>
+            <label><input type="radio" name="cpu-level" value="normal" checked />普通</label>
+            <label><input type="radio" name="cpu-level" value="hard" />困難</label>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label">你的棋子</span>
+          <div class="seg" role="radiogroup" aria-label="你的棋子">
+            <label><input type="radio" name="cpu-side" value="O" checked />O 先手</label>
+            <label><input type="radio" name="cpu-side" value="X" />X 後手</label>
+            <label><input type="radio" name="cpu-side" value="random" />隨機</label>
+          </div>
+        </div>
+        <button id="btn-cpu" class="btn primary block">開始</button>
+      </div>
+      <div class="card">
+        <h2>設定</h2>
+        <label class="switch">
+          <input type="checkbox" class="js-pref-order" />
+          <span>顯示消失順序提示</span>
+        </label>
+        <p class="muted">棋子上的先後數字（1 最早）、即將消失的虛線框，以及上方的文字提示。</p>
+      </div>
+      <details class="card rules">
+        <summary>遊戲規則</summary>
+        <ul>
+          <li>3×3 九宮格，O、X 輪流落子，O 先手。</li>
+          <li>每人最多保留三子；放第四子時，自己最早的那一子會被移除。</li>
+          <li>只能下在空格，不能直接下在即將消失的棋子上。</li>
+          <li>放置並移除後，才判斷是否連成橫、直或斜線。</li>
+          <li>沒有平手，下到有人獲勝為止。</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- 等待室 -->
+    <section id="view-lobby" class="view" hidden>
+      <div class="card center">
+        <p class="muted">房間代碼</p>
+        <p id="lobby-code" class="room-code">------</p>
+        <div class="row">
+          <button id="btn-copy-link" class="btn">複製邀請連結</button>
+          <button id="btn-copy-code" class="btn">複製代碼</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>玩家</h2>
+        <ul id="lobby-players" class="players"></ul>
+        <p id="lobby-hint" class="muted center"></p>
+        <button id="btn-ready" class="btn primary block">準備</button>
+      </div>
+      <button class="btn ghost block js-leave">離開房間</button>
+    </section>
+
+    <!-- 對戰頁 -->
+    <section id="view-game" class="view" hidden>
+      <div class="status-bar">
+        <span id="game-you" class="pill"></span>
+        <span id="game-turn" class="turn"></span>
+        <span id="game-opp" class="pill"></span>
+      </div>
+      <p id="game-paused" class="paused" hidden>對手連線中斷，對局暫停，等待重新連線…</p>
+      <p id="game-hint" class="hint">&nbsp;</p>
+
+      <div id="board" class="board" role="grid" aria-label="棋盤"></div>
+
+      <!-- 結果區 -->
+      <div id="result" class="card result" hidden>
+        <p id="result-title" class="result-title"></p>
+        <p id="result-sub" class="muted"></p>
+        <div class="row">
+          <button id="btn-rematch" class="btn primary">再來一局</button>
+          <button class="btn ghost js-leave">離開房間</button>
+        </div>
+      </div>
+
+      <label class="switch center-row">
+        <input type="checkbox" class="js-pref-order" />
+        <span>顯示消失順序提示</span>
+      </label>
+
+      <details class="card log">
+        <summary>落子紀錄 <span id="log-count" class="muted"></span></summary>
+        <ol id="move-log"></ol>
+      </details>
+
+      <button id="btn-leave-game" class="btn ghost block js-leave">離開房間</button>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/lib/game.js"></script>
+  <script src="/lib/ai.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>
